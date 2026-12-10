@@ -1,0 +1,72 @@
+app-text-field {
+  display: block;
+  /* font-size, font-weight (libellé) et gap peuvent être modifiés depuis <app-text-field> */
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  gap: 0.5rem;
+}
+
+app-text-field label {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  color: var(--brown);
+  font-family: var(--font-body);
+  line-height: 1.2;
+}
+
+/* L'astérisque suit l'attribut required du champ ; les lecteurs d'écran annoncent déjà « obligatoire » */
+app-text-field label:has(:required) .text-field-label::after {
+  content: ' *';
+  content: ' *' / '';
+  color: var(--dark-orange);
+}
+
+/* ------------- */
+/* --- champ --- */
+/* ------------- */
+
+app-text-field :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.25em 0;
+  border: none;
+  border-bottom: 1px solid var(--brown);
+  border-radius: 0;
+  background: transparent;
+  color: var(--black);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  outline: none;
+}
+
+/* Léger décalage du texte : sans lui, le bas d'un « j » en italique est coupé.
+   Un <input> rogne son texte à l'intérieur du padding, un <textarea> à l'extérieur. */
+app-text-field input {
+  text-indent: 0.15em;
+}
+
+app-text-field textarea {
+  padding-inline: 0.15em;
+  /* grandit avec le texte */
+  field-sizing: content;
+  resize: none;
+}
+
+app-text-field :is(input, textarea)::placeholder {
+  color: var(--dark-gray);
+  font-style: italic;
+  opacity: 1;
+}
+
+/* Trait épaissi par une ombre : le contenu ne bouge pas */
+app-text-field :is(input, textarea):focus-visible {
+  box-shadow: 0 1px 0 var(--brown);
+}
+
+app-text-field :is(input, textarea):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
