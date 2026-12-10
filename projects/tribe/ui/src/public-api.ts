@@ -3,6 +3,7 @@
  */
 
 export * from './lib/composants/button/button';
+export * from './lib/composants/text-field/text-field';
 
 /* --- icons générique --- */
 export * from './lib/icons/arrow-outward-icon/arrow-outward-icon';
