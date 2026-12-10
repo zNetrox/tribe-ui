@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataTable } from './data-table';
+import { DataTableAction, DataTableActionEvent } from './data-table-action';
 import { DataTableColumn } from './data-table-column';
 
 interface Game {
@@ -14,21 +15,26 @@ const UNO: Game = { id: '1', name: 'Uno', age: 7, available: true };
 const CLUEDO: Game = { id: '2', name: 'Cluedo', age: 8, available: false };
 const DIXIT: Game = { id: '3', name: 'Dixit', age: null, available: true };
 
+const ACTIONS: readonly DataTableAction[] = [
+  { id: 'edit', label: 'Modifier', variant: 'secondary', icon: 'arrow' },
+  { id: 'remove', label: 'Supprimer', variant: 'danger', icon: 'trash' },
+];
+
 @Component({
   imports: [DataTable],
   template: `
     <app-data-table
       caption="3 jeux"
       emptyMessage="Aucun jeu."
-      [columns]="columns"
+      [columns]="columns()"
       [rows]="rows()"
-      (edit)="edited = $event"
-      (remove)="removed = $event"
+      [actions]="actions()"
+      (rowAction)="events.push($event)"
     />
   `,
 })
 class Host {
-  readonly columns: readonly DataTableColumn<Game>[] = [
+  readonly columns = signal<readonly DataTableColumn<Game>[]>([
     { label: 'Nom', value: (game) => game.name },
     {
       label: 'Âge',
@@ -40,10 +46,10 @@ class Host {
       value: (game) => (game.available ? 'Disponible' : 'Emprunté'),
       tone: (game) => (game.available ? 'success' : 'danger'),
     },
-  ];
+  ]);
   readonly rows = signal<readonly Game[]>([UNO, DIXIT, CLUEDO]);
-  edited: Game | null = null;
-  removed: Game | null = null;
+  readonly actions = signal<readonly DataTableAction[]>(ACTIONS);
+  readonly events: DataTableActionEvent<Game>[] = [];
 }
 
 describe('DataTable', () => {
@@ -51,7 +57,9 @@ describe('DataTable', () => {
   let page: HTMLElement;
 
   const texts = (selector: string): (string | undefined)[] =>
-    Array.from(page.querySelectorAll(selector), (element) => element.textContent?.trim());
+    Array.from(page.querySelectorAll(selector), (element) =>
+      element.textContent?.trim().replace(/\s+/g, ' '),
+    );
 
   const click = async (name: string): Promise<void> => {
     const button = Array.from(page.querySelectorAll('button')).find(
@@ -93,6 +101,23 @@ describe('DataTable', () => {
     ]);
   });
 
+  it('affiche un complément et une note sous la valeur', async () => {
+    fixture.componentInstance.columns.update(([name, ...others]) => [
+      {
+        ...name,
+        subtitle: (game) => `#${game.id}`,
+        note: (game) => (game.available ? null : 'À réparer'),
+      },
+      ...others,
+    ]);
+    await fixture.whenStable();
+
+    const cluedo = page.querySelectorAll('tbody th')[2];
+    expect(cluedo.querySelector('.subtitle')?.textContent).toBe('#2');
+    expect(cluedo.querySelector('.note')?.textContent).toBe('À réparer');
+    expect(page.querySelectorAll('.note')).toHaveLength(1);
+  });
+
   it('trie dans un sens puis dans l’autre, et l’annonce aux lecteurs d’écran', async () => {
     const ageHeader = page.querySelectorAll('thead th')[1];
     expect(ageHeader.hasAttribute('aria-sort')).toBe(false);
@@ -110,21 +135,46 @@ describe('DataTable', () => {
     expect(texts('thead button')).toEqual(['Âge']);
   });
 
-  it('signale la ligne à modifier ou à supprimer, même après un tri', async () => {
+  it('nomme chaque bouton avec la ligne concernée', () => {
+    expect(texts('tbody button')).toEqual([
+      'Modifier Uno',
+      'Supprimer Uno',
+      'Modifier Dixit',
+      'Supprimer Dixit',
+      'Modifier Cluedo',
+      'Supprimer Cluedo',
+    ]);
+  });
+
+  it('signale le bouton cliqué et sa ligne, même après un tri', async () => {
     await click('Âge');
     await click('Modifier Cluedo');
     await click('Supprimer Dixit');
 
-    expect(fixture.componentInstance.edited).toBe(CLUEDO);
-    expect(fixture.componentInstance.removed).toBe(DIXIT);
+    expect(fixture.componentInstance.events).toEqual([
+      { action: 'edit', row: CLUEDO },
+      { action: 'remove', row: DIXIT },
+    ]);
   });
 
-  it('affiche un message quand il n’y a aucune ligne', async () => {
-    fixture.componentInstance.rows.set([]);
+  it('n’affiche pas de colonne d’actions quand il n’y a aucun bouton', async () => {
+    fixture.componentInstance.actions.set([]);
     await fixture.whenStable();
 
-    const empty = page.querySelector<HTMLTableCellElement>('tbody td');
-    expect(empty?.textContent).toBe('Aucun jeu.');
-    expect(empty?.colSpan).toBe(4);
+    expect(texts('thead th')).toEqual(['Nom', 'Âge', 'Disponibilité']);
+    expect(page.querySelectorAll('tbody button')).toHaveLength(0);
+  });
+
+  it('affiche un message sur toute la largeur quand il n’y a aucune ligne', async () => {
+    fixture.componentInstance.rows.set([]);
+    await fixture.whenStable();
+    const empty = (): HTMLTableCellElement | null => page.querySelector('tbody td');
+
+    expect(empty()?.textContent).toBe('Aucun jeu.');
+    expect(empty()?.colSpan).toBe(4);
+
+    fixture.componentInstance.actions.set([]);
+    await fixture.whenStable();
+    expect(empty()?.colSpan).toBe(3);
   });
 });
