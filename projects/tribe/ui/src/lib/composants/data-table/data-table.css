@@ -1,0 +1,177 @@
+:host {
+  --row-line: color-mix(in srgb, var(--brown) 18%, transparent);
+
+  position: relative;
+  display: block;
+  /* Écran étroit : le tableau défile dans son cadre, pas la page */
+  overflow-x: auto;
+  border: 1px solid var(--brown);
+  border-radius: 10px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--black);
+  font-size: inherit;
+  line-height: 1.3;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.75rem;
+}
+
+/* Colonne étroite : sans largeur réservée, un reset « svg { max-width: 100% } » écrase les icônes */
+.sort,
+.actions {
+  width: max-content;
+}
+
+/* ---------- En-tête ---------- */
+
+thead {
+  background: var(--dark-cream);
+  color: var(--brown);
+}
+
+thead th {
+  border-bottom: 1px solid var(--brown);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-icon {
+  width: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.4;
+  transition:
+    opacity 0.25s var(--ease-smooth),
+    transform 0.25s var(--ease-smooth);
+}
+
+.sort:hover .sort-icon,
+[aria-sort] .sort-icon {
+  opacity: 1;
+}
+
+[aria-sort='ascending'] .sort-icon {
+  transform: rotate(180deg);
+}
+
+/* ---------- Lignes ---------- */
+
+tbody tr {
+  transition: background-color 0.25s var(--ease-smooth);
+}
+
+tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--row-line);
+}
+
+tbody tr:hover {
+  background: color-mix(in srgb, var(--cream) 45%, transparent);
+}
+
+tbody th {
+  min-width: 9rem;
+  color: var(--brown);
+  font-weight: 700;
+}
+
+.empty {
+  padding-block: 2.5rem;
+  color: var(--dark-gray);
+  text-align: center;
+}
+
+/* ---------- Pastilles ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.85em;
+  border-radius: 50em;
+  background: color-mix(in srgb, var(--tone) 20%, var(--white));
+  color: var(--brown);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* Vert de la maquette, absent de la palette du thème */
+.badge[data-tone='success'] {
+  --tone: #14ae5c;
+}
+
+.badge[data-tone='warning'] {
+  --tone: var(--orange);
+}
+
+.badge[data-tone='danger'] {
+  --tone: var(--dark-orange);
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.actions app-button {
+  font-size: var(--font-size-sm);
+}
+
+/* La variante outline dessine son contour, son texte et son survol avec --brown */
+.actions .remove {
+  --brown: var(--dark-orange);
+}
+
+/* ---------- Légende ---------- */
+
+caption {
+  caption-side: bottom;
+  padding: 0.75rem;
+  border-top: 1px solid var(--row-line);
+  color: var(--dark-gray);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  text-align: left;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

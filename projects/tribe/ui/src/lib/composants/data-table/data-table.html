@@ -1,0 +1,67 @@
+<table>
+  <caption>
+    {{
+      caption()
+    }}
+  </caption>
+
+  <thead>
+    <tr>
+      @for (header of headers(); track header.label) {
+        <th scope="col" [attr.aria-sort]="header.direction">
+          @if (header.sortable) {
+            <button class="sort" type="button" (click)="toggleSort(header.label)">
+              {{ header.label }}
+              <svg class="sort-icon" viewBox="0 0 10 6" aria-hidden="true">
+                <path d="M1 1l4 4 4-4" />
+              </svg>
+            </button>
+          } @else {
+            {{ header.label }}
+          }
+        </th>
+      }
+      <th scope="col"><span class="visually-hidden">Actions</span></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (row of sortedRows(); track row.id) {
+      <tr>
+        @for (column of columns(); track column.label) {
+          @let value = column.value(row) ?? '—';
+          @if ($first) {
+            <th scope="row">{{ value }}</th>
+          } @else if (column.tone) {
+            <td>
+              <span class="badge" [attr.data-tone]="column.tone(row)">{{ value }}</span>
+            </td>
+          } @else {
+            <td>{{ value }}</td>
+          }
+        }
+        <td>
+          @let rowName = columns()[0].value(row);
+          <div class="actions">
+            <app-button variant="secondary" (click)="edit.emit(row)">
+              <span
+                >Modifier<span class="visually-hidden"> {{ rowName }}</span></span
+              >
+              <app-arrow-outward-icon [size]="16" />
+            </app-button>
+            <app-button class="remove" variant="outline" (click)="remove.emit(row)">
+              <span
+                >Supprimer<span class="visually-hidden"> {{ rowName }}</span></span
+              >
+              <app-trash-icon [size]="16" />
+            </app-button>
+          </div>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td class="empty" [colSpan]="columns().length + 1">{{ emptyMessage() }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

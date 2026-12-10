@@ -3,6 +3,8 @@
  */
 
 export * from './lib/composants/button/button';
+export * from './lib/composants/data-table/data-table';
+export * from './lib/composants/data-table/data-table-column';
 export * from './lib/composants/text-field/text-field';
 
 /* --- icons générique --- */
