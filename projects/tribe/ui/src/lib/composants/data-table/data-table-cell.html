@@ -1,0 +1,12 @@
+@let cell = content();
+@if (cell.tone) {
+  <span class="badge" [attr.data-tone]="cell.tone">{{ cell.value }}</span>
+} @else {
+  {{ cell.value }}
+}
+@if (cell.subtitle) {
+  <span class="subtitle">{{ cell.subtitle }}</span>
+}
+@if (cell.note) {
+  <span class="note">{{ cell.note }}</span>
+}

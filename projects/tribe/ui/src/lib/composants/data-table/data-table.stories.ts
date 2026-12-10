@@ -1,16 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DataTable } from './data-table';
+import { DataTableAction } from './data-table-action';
 import { DataTableColumn } from './data-table-column';
 
-interface Game {
+interface Row {
   readonly id: string;
+}
+
+interface Game extends Row {
   readonly name: string;
   readonly publisher: string;
   readonly age: number | null;
   readonly available: boolean;
 }
 
-const COLUMNS: readonly DataTableColumn<Game>[] = [
+interface MembershipRequest extends Row {
+  readonly name: string;
+  readonly nickname: string;
+  readonly message: string | null;
+  readonly date: string;
+}
+
+const GAME_COLUMNS: readonly DataTableColumn<Game>[] = [
   { label: 'Nom', value: (game) => game.name, sortBy: (game) => game.name },
   { label: 'Éditeur', value: (game) => game.publisher },
   {
@@ -31,19 +42,24 @@ const GAMES: readonly Game[] = [
   { id: '3', name: 'Cluedo', publisher: 'Hasbro', age: null, available: false },
 ];
 
-const meta: Meta<DataTable<Game>> = {
+const CRUD_ACTIONS: readonly DataTableAction[] = [
+  { id: 'edit', label: 'Modifier', variant: 'secondary', icon: 'arrow' },
+  { id: 'remove', label: 'Supprimer', variant: 'danger', icon: 'trash' },
+];
+
+const meta: Meta<DataTable<Row>> = {
   title: 'UI/DataTable',
   component: DataTable,
   tags: ['autodocs'],
   argTypes: {
     caption: { control: 'text' },
     emptyMessage: { control: 'text' },
-    edit: { action: 'edit' },
-    remove: { action: 'remove' },
+    rowAction: { action: 'rowAction' },
   },
   args: {
-    columns: COLUMNS,
+    columns: GAME_COLUMNS as readonly DataTableColumn<Row>[],
     rows: GAMES,
+    actions: CRUD_ACTIONS,
     caption: '3 jeux dans le catalogue',
     emptyMessage: 'Aucun élément pour le moment.',
   },
@@ -54,10 +70,10 @@ const meta: Meta<DataTable<Game>> = {
         <app-data-table
           [columns]="columns"
           [rows]="rows"
+          [actions]="actions"
           [caption]="caption"
           [emptyMessage]="emptyMessage"
-          (edit)="edit($event)"
-          (remove)="remove($event)"
+          (rowAction)="rowAction($event)"
         />
       </div>
     `,
@@ -65,9 +81,48 @@ const meta: Meta<DataTable<Game>> = {
 };
 
 export default meta;
-type Story = StoryObj<DataTable<Game>>;
+type Story = StoryObj<DataTable<Row>>;
 
 export const Default: Story = {};
+
+export const WithoutActions: Story = {
+  args: {
+    actions: [],
+  },
+};
+
+const REQUEST_COLUMNS: readonly DataTableColumn<MembershipRequest>[] = [
+  {
+    label: 'Demandeur',
+    value: (request) => request.name,
+    subtitle: (request) => `@${request.nickname}`,
+    note: (request) => (request.message === null ? null : `« ${request.message} »`),
+  },
+  { label: 'Date de la demande', value: (request) => request.date },
+];
+
+const REQUESTS: readonly MembershipRequest[] = [
+  {
+    id: '1',
+    name: 'Camille Martin',
+    nickname: 'camille_m',
+    message: 'Je joue surtout à des jeux de stratégie, j’aimerais rejoindre vos soirées.',
+    date: '20/11/2026',
+  },
+  { id: '2', name: 'Lucas Bernard', nickname: 'lucas_b', message: null, date: '21/11/2026' },
+];
+
+export const MultilineCells: Story = {
+  args: {
+    columns: REQUEST_COLUMNS as readonly DataTableColumn<Row>[],
+    rows: REQUESTS,
+    actions: [
+      { id: 'reject', label: 'Refuser', variant: 'danger' },
+      { id: 'accept', label: 'Accepter', variant: 'secondary' },
+    ],
+    caption: '2 demandes en attente',
+  },
+};
 
 export const Empty: Story = {
   args: {

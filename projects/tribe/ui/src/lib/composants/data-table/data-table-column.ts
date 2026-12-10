@@ -11,4 +11,7 @@ export interface DataTableColumn<T> {
   readonly tone?: (row: T) => BadgeTone;
   // Présent : la colonne peut être triée.
   readonly sortBy?: (row: T) => SortValue;
+  // Lignes facultatives sous la valeur : un complément (ex. @pseudo), puis une note en italique.
+  readonly subtitle?: (row: T) => string | null;
+  readonly note?: (row: T) => string | null;
 }

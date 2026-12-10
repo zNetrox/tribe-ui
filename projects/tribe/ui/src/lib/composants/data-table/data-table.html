@@ -21,46 +21,51 @@
           }
         </th>
       }
-      <th scope="col"><span class="visually-hidden">Actions</span></th>
+      @if (actions().length > 0) {
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      }
     </tr>
   </thead>
 
   <tbody>
-    @for (row of sortedRows(); track row.id) {
+    @for (entry of body(); track entry.row.id) {
       <tr>
-        @for (column of columns(); track column.label) {
-          @let value = column.value(row) ?? '—';
+        @for (cell of entry.cells; track $index) {
           @if ($first) {
-            <th scope="row">{{ value }}</th>
-          } @else if (column.tone) {
-            <td>
-              <span class="badge" [attr.data-tone]="column.tone(row)">{{ value }}</span>
-            </td>
+            <th scope="row" [appDataTableCell]="cell"></th>
           } @else {
-            <td>{{ value }}</td>
+            <td [appDataTableCell]="cell"></td>
           }
         }
-        <td>
-          @let rowName = columns()[0].value(row);
-          <div class="actions">
-            <app-button variant="secondary" (click)="edit.emit(row)">
-              <span
-                >Modifier<span class="visually-hidden"> {{ rowName }}</span></span
-              >
-              <app-arrow-outward-icon [size]="16" />
-            </app-button>
-            <app-button class="remove" variant="outline" (click)="remove.emit(row)">
-              <span
-                >Supprimer<span class="visually-hidden"> {{ rowName }}</span></span
-              >
-              <app-trash-icon [size]="16" />
-            </app-button>
-          </div>
-        </td>
+        @if (actions().length > 0) {
+          <td>
+            <div class="actions">
+              @for (action of actions(); track action.id) {
+                <app-button
+                  [variant]="buttonVariants[action.variant]"
+                  [class.danger]="action.variant === 'danger'"
+                  (click)="rowAction.emit({ action: action.id, row: entry.row })"
+                >
+                  <span
+                    >{{ action.label }}<span class="visually-hidden"> {{ entry.name }}</span></span
+                  >
+                  @switch (action.icon) {
+                    @case ('arrow') {
+                      <app-arrow-outward-icon [size]="16" />
+                    }
+                    @case ('trash') {
+                      <app-trash-icon [size]="16" />
+                    }
+                  }
+                </app-button>
+              }
+            </div>
+          </td>
+        }
       </tr>
     } @empty {
       <tr>
-        <td class="empty" [colSpan]="columns().length + 1">{{ emptyMessage() }}</td>
+        <td class="empty" [colSpan]="columnCount()">{{ emptyMessage() }}</td>
       </tr>
     }
   </tbody>
